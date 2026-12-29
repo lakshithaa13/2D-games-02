@@ -75,7 +75,7 @@ game.startLoop();
 
 document.getElementById('startBtn').addEventListener('click', () => game.startNewGame());
 document.getElementById('instructionsBtn').addEventListener('click', () => {
-  elements.instructionsScreen.classList.remove('hidden');
+  window.location.href = 'how-to-play.html';
 });
 document.getElementById('instructionsBackBtn').addEventListener('click', () => {
   elements.instructionsScreen.classList.add('hidden');

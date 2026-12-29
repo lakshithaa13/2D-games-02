@@ -8,12 +8,15 @@ canvas.height = CONFIG.height;
 const elements = {
   hud: document.getElementById('hud'),
   scoreValue: document.getElementById('scoreValue'),
+  shardsValue: document.getElementById('shardsValue'),
+  relicsValue: document.getElementById('relicsValue'),
   bestValue: document.getElementById('bestValue'),
   levelValue: document.getElementById('levelValue'),
   livesValue: document.getElementById('livesValue'),
   dashFill: document.getElementById('dashFill'),
   muteBtn: document.getElementById('muteBtn'),
   pauseBtn: document.getElementById('pauseBtn'),
+  restartHudBtn: document.getElementById('restartHudBtn'),
   startScreen: document.getElementById('startScreen'),
   startBest: document.getElementById('startBest'),
   startLevelBadge: document.getElementById('startLevelBadge'),
@@ -52,11 +55,13 @@ const ui = {
   updateBest(best) {
     const formatted = best.toLocaleString();
     elements.startBest.textContent = formatted;
-    elements.bestValue.textContent = formatted;
+    if (elements.bestValue) elements.bestValue.textContent = formatted;
   },
-  updateHud({ score, best, level, lives, dashRatio }) {
+  updateHud({ score, best, level, lives, dashRatio, shards = 0, totalShards = 4, relics = 0, totalRelics = 3 }) {
     elements.scoreValue.textContent = score.toLocaleString();
-    elements.bestValue.textContent = best.toLocaleString();
+    if (elements.bestValue) elements.bestValue.textContent = best.toLocaleString();
+    if (elements.shardsValue) elements.shardsValue.textContent = `${shards}/${totalShards}`;
+    if (elements.relicsValue) elements.relicsValue.textContent = `${relics}/${totalRelics}`;
     elements.levelValue.textContent = String(level);
     elements.livesValue.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, CONFIG.player.maxLives - lives));
     elements.dashFill.style.width = `${Math.round(dashRatio * 100)}%`;
@@ -102,4 +107,5 @@ document.getElementById('resumeBtn').addEventListener('click', () => game.toggle
 document.getElementById('restartPauseBtn').addEventListener('click', () => game.startNewGame());
 document.getElementById('playAgainBtn').addEventListener('click', () => game.startNewGame());
 elements.pauseBtn.addEventListener('click', () => game.togglePause());
+elements.restartHudBtn?.addEventListener('click', () => game.startNewGame());
 elements.muteBtn.addEventListener('click', () => game.toggleMute());

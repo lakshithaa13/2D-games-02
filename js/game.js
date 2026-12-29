@@ -32,6 +32,7 @@ export class Game {
     this.score = 0;
     this.bestScore = Number(localStorage.getItem(CONFIG.storageKey)) || 0;
     this.starsCollected = 0;
+    this.selectedLevel = 1;
     this.level = 1;
     this.combo = 1;
     this.comboTimer = 0;
@@ -69,6 +70,11 @@ export class Game {
     this.rafId = requestAnimationFrame(tick);
   }
 
+  setStartingLevel(level) {
+    this.selectedLevel = Math.max(1, Math.min(5, Number(level) || 1));
+    this.level = this.selectedLevel;
+  }
+
   startNewGame() {
     this.sound.unlock();
     this.player.reset();
@@ -76,7 +82,7 @@ export class Game {
     this.state = 'playing';
     this.score = 0;
     this.starsCollected = 0;
-    this.level = 1;
+    this.level = this.selectedLevel;
     this.combo = 1;
     this.comboTimer = 0;
 

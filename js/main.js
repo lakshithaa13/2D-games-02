@@ -16,6 +16,10 @@ const elements = {
   pauseBtn: document.getElementById('pauseBtn'),
   startScreen: document.getElementById('startScreen'),
   startBest: document.getElementById('startBest'),
+  startLevelBadge: document.getElementById('startLevelBadge'),
+  homeSoundBtn: document.getElementById('homeSoundBtn'),
+  instructionsScreen: document.getElementById('instructionsScreen'),
+  levelsScreen: document.getElementById('levelsScreen'),
   pauseScreen: document.getElementById('pauseScreen'),
   gameOverScreen: document.getElementById('gameOverScreen'),
   finalScore: document.getElementById('finalScore'),
@@ -30,6 +34,8 @@ const ui = {
   },
   hideOverlays() {
     elements.startScreen.classList.add('hidden');
+    elements.instructionsScreen.classList.add('hidden');
+    elements.levelsScreen.classList.add('hidden');
     elements.pauseScreen.classList.add('hidden');
     elements.gameOverScreen.classList.add('hidden');
   },
@@ -57,6 +63,10 @@ const ui = {
   },
   setMuted(muted) {
     elements.muteBtn.textContent = muted ? '🔇' : '🔊';
+    if (elements.homeSoundBtn) {
+      elements.homeSoundBtn.textContent = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
+      elements.homeSoundBtn.setAttribute('aria-pressed', String(muted));
+    }
   },
 };
 
@@ -64,6 +74,30 @@ const game = new Game(canvas, ui);
 game.startLoop();
 
 document.getElementById('startBtn').addEventListener('click', () => game.startNewGame());
+document.getElementById('instructionsBtn').addEventListener('click', () => {
+  elements.instructionsScreen.classList.remove('hidden');
+});
+document.getElementById('instructionsBackBtn').addEventListener('click', () => {
+  elements.instructionsScreen.classList.add('hidden');
+});
+document.getElementById('levelsBtn').addEventListener('click', () => {
+  elements.levelsScreen.classList.remove('hidden');
+});
+document.getElementById('levelsBackBtn').addEventListener('click', () => {
+  elements.levelsScreen.classList.add('hidden');
+});
+elements.homeSoundBtn.addEventListener('click', () => game.toggleMute());
+
+document.querySelectorAll('.level-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const level = Number(btn.dataset.level);
+    game.setStartingLevel(level);
+    elements.startLevelBadge.textContent = String(level);
+    document.querySelectorAll('.level-btn').forEach((b) => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  });
+});
+
 document.getElementById('resumeBtn').addEventListener('click', () => game.togglePause());
 document.getElementById('restartPauseBtn').addEventListener('click', () => game.startNewGame());
 document.getElementById('playAgainBtn').addEventListener('click', () => game.startNewGame());

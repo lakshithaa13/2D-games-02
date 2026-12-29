@@ -47,27 +47,79 @@
       </div>
     </div>
 
-    <!-- Start Overlay -->
-    <section id="startScreen" class="overlay">
-      <div class="card">
-        <p class="eyebrow">2D Arcade Dodger</p>
-        <h1 class="title">STARFALL</h1>
-        <p class="subtitle">
-          Weave through drifting asteroids, collect glowing stars, and chain combos across deep space.
+    <!-- Start Overlay (Desert-Themed Home Page) -->
+    <section id="startScreen" class="overlay home-desert">
+      <div class="desert-scene" aria-hidden="true">
+        <div class="desert-sun"></div>
+        <div class="desert-cloud cloud-1"></div>
+        <div class="desert-cloud cloud-2"></div>
+        <div class="desert-dune dune-far"></div>
+        <div class="desert-dune dune-mid"></div>
+        <div class="desert-dune dune-near"></div>
+        <div class="cactus cactus-left"></div>
+        <div class="cactus cactus-right"></div>
+      </div>
+
+      <div class="card home-card">
+        <p class="eyebrow desert-eyebrow">Desert Sky Arcade</p>
+        <h1 class="title desert-title">STARFALL</h1>
+        <p class="subtitle desert-subtitle">
+          Soar above golden dunes, dodge drifting meteors, and gather falling stars.
         </p>
 
+        <div class="best-banner desert-best">
+          High Score: <strong id="startBest">0</strong> · Starting Level: <strong id="startLevelBadge">1</strong>
+        </div>
+
+        <div class="home-actions">
+          <button id="startBtn" class="primary-btn desert-btn-primary" type="button">▶ Play</button>
+          <div class="home-actions-row">
+            <button id="instructionsBtn" class="secondary-btn desert-btn" type="button">📖 Instructions</button>
+            <button id="levelsBtn" class="secondary-btn desert-btn" type="button">🏜️ Levels</button>
+            <button id="homeSoundBtn" class="secondary-btn desert-btn" type="button" aria-pressed="false">🔊 Sound: On</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instructions Overlay -->
+    <section id="instructionsScreen" class="overlay desert-modal hidden">
+      <div class="card compact desert-modal-card">
+        <p class="eyebrow desert-eyebrow">How to Play</p>
+        <h2 class="title-sm">Instructions</h2>
         <div class="controls-grid">
-          <div class="control-item"><kbd>←↑↓→</kbd> or <kbd>WASD</kbd><span>Move</span></div>
-          <div class="control-item"><kbd>Space</kbd> or <kbd>Shift</kbd><span>Dash</span></div>
-          <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause</span></div>
-          <div class="control-item"><kbd>M</kbd><span>Sound</span></div>
+          <div class="control-item"><kbd>←↑↓→</kbd> / <kbd>WASD</kbd><span>Move Ship</span></div>
+          <div class="control-item"><kbd>Space</kbd> / <kbd>Shift</kbd><span>Dash Boost</span></div>
+          <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause Game</span></div>
+          <div class="control-item"><kbd>M</kbd><span>Toggle Sound</span></div>
         </div>
-
-        <div class="best-banner">
-          High Score: <strong id="startBest">0</strong>
+        <p class="subtitle desert-subtitle" style="margin-bottom: 18px;">
+          Collect golden stars to build combos up to 5×, grab green <strong>S</strong> shields for protection, and dodge incoming asteroids.
+        </p>
+        <div class="btn-row">
+          <button id="instructionsBackBtn" class="primary-btn desert-btn-primary" type="button">Back</button>
         </div>
+      </div>
+    </section>
 
-        <button id="startBtn" class="primary-btn" type="button">Launch Game</button>
+    <!-- Levels Overlay -->
+    <section id="levelsScreen" class="overlay desert-modal hidden">
+      <div class="card compact desert-modal-card">
+        <p class="eyebrow desert-eyebrow">Choose Difficulty</p>
+        <h2 class="title-sm">Levels</h2>
+        <p class="subtitle desert-subtitle" style="margin-bottom: 16px;">
+          Select your starting level. Higher levels spawn faster asteroids.
+        </p>
+        <div id="levelsGrid" class="levels-grid">
+          <button class="level-btn selected" type="button" data-level="1"><strong>1</strong><span>Dunes</span></button>
+          <button class="level-btn" type="button" data-level="2"><strong>2</strong><span>Mirage</span></button>
+          <button class="level-btn" type="button" data-level="3"><strong>3</strong><span>Canyon</span></button>
+          <button class="level-btn" type="button" data-level="4"><strong>4</strong><span>Sandstorm</span></button>
+          <button class="level-btn" type="button" data-level="5"><strong>5</strong><span>Inferno</span></button>
+        </div>
+        <div class="btn-row">
+          <button id="levelsBackBtn" class="primary-btn desert-btn-primary" type="button">Done</button>
+        </div>
       </div>
     </section>
 

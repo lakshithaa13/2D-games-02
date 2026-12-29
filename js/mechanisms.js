@@ -291,3 +291,113 @@ export class PressurePlate {
     ctx.restore();
   }
 }
+
+/**
+ * Rotating timing mechanism (sun-dial / clockwork valve) with a sweet-spot arc.
+ * Pressing the interact key when the rotating needle enters the glowing target
+ * zone triggers the linked TimeFreezeController to freeze all rotating gears.
+ */
+export class RotatingFreezeDial {
+  constructor({
+    x,
+    y,
+    radius = 36,
+    speed = 2.6,
+    zoneCenter = -Math.PI / 2,
+    zoneWidth = 0.85,
+  }) {
+    this.x = x;
+    this.y = y;
+    this.radius = radius;
+    this.speed = speed;
+    this.needleAngle = 0;
+    this.zoneCenter = zoneCenter;
+    this.zoneWidth = zoneWidth;
+    this.lastResult = null; // 'hit' | 'miss' | null
+    this.feedbackTimer = 0;
+  }
+
+  get inSweetSpot() {
+    let diff = Math.abs(this._normalizeAngle(this.needleAngle - this.zoneCenter));
+    return diff <= this.zoneWidth / 2;
+  }
+
+  update(dt, frozen = false) {
+    if (!frozen) {
+      this.needleAngle = this._normalizeAngle(this.needleAngle + this.speed * dt);
+    }
+    if (this.feedbackTimer > 0) {
+      this.feedbackTimer = Math.max(0, this.feedbackTimer - dt);
+      if (this.feedbackTimer === 0) this.lastResult = null;
+    }
+  }
+
+  /**
+   * Attempt to lock the rotating mechanism on the sweet-spot zone.
+   * Returns true if the player timed it correctly and froze the gears.
+   */
+  attemptFreeze(freezeController) {
+    if (freezeController?.isFrozen || !freezeController?.canTrigger) return false;
+
+    if (this.inSweetSpot) {
+      const triggered = freezeController.trigger();
+      if (triggered) {
+        this.lastResult = 'hit';
+        this.feedbackTimer = 0.6;
+        return true;
+      }
+    }
+
+    this.lastResult = 'miss';
+    this.feedbackTimer = 0.35;
+    return false;
+  }
+
+  draw(ctx, ready = true) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Outer bronze dial face
+    ctx.fillStyle = this.lastResult === 'miss' ? '#5c1d1d' : '#3a1f10';
+    ctx.strokeStyle = this.lastResult === 'hit' ? '#67e8f9' : ready ? '#f6c86e' : '#64748b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Sweet-spot timing arc
+    const start = this.zoneCenter - this.zoneWidth / 2;
+    const end = this.zoneCenter + this.zoneWidth / 2;
+    ctx.strokeStyle = this.inSweetSpot && ready ? '#67e8f9' : '#34d399';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius - 7, start, end);
+    ctx.stroke();
+
+    // Rotating needle
+    ctx.rotate(this.needleAngle);
+    ctx.strokeStyle = this.inSweetSpot && ready ? '#e0f2fe' : '#fde68a';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, 0);
+    ctx.lineTo(this.radius - 6, 0);
+    ctx.stroke();
+
+    // Center pivot
+    ctx.fillStyle = ready ? '#38bdf8' : '#64748b';
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  _normalizeAngle(a) {
+    let angle = a % (Math.PI * 2);
+    if (angle > Math.PI) angle -= Math.PI * 2;
+    if (angle < -Math.PI) angle += Math.PI * 2;
+    return angle;
+  }
+}

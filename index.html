@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Starfall — 2D Arcade Game</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <canvas id="gameCanvas" width="900" height="600" aria-label="Starfall 2D game canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span class="label">Score</span>
+          <span id="scoreValue" class="value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">Best</span>
+          <span id="bestValue" class="value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">Level</span>
+          <span id="levelValue" class="value">1</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-stat">
+          <span class="label">Lives</span>
+          <span id="livesValue" class="value lives">♥♥♥</span>
+        </div>
+        <div class="dash-bar-wrap" title="Dash cooldown">
+          <span class="label">Dash</span>
+          <div class="dash-bar">
+            <div id="dashFill" class="dash-fill"></div>
+          </div>
+        </div>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Toggle sound" title="Mute / Unmute (M)">
+          🔊
+        </button>
+        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P)">
+          ⏸
+        </button>
+      </div>
+    </div>
+
+    <!-- Start Overlay -->
+    <section id="startScreen" class="overlay">
+      <div class="card">
+        <p class="eyebrow">2D Arcade Dodger</p>
+        <h1 class="title">STARFALL</h1>
+        <p class="subtitle">
+          Weave through drifting asteroids, collect glowing stars, and chain combos across deep space.
+        </p>
+
+        <div class="controls-grid">
+          <div class="control-item"><kbd>←↑↓→</kbd> or <kbd>WASD</kbd><span>Move</span></div>
+          <div class="control-item"><kbd>Space</kbd> or <kbd>Shift</kbd><span>Dash</span></div>
+          <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause</span></div>
+          <div class="control-item"><kbd>M</kbd><span>Sound</span></div>
+        </div>
+
+        <div class="best-banner">
+          High Score: <strong id="startBest">0</strong>
+        </div>
+
+        <button id="startBtn" class="primary-btn" type="button">Launch Game</button>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pauseScreen" class="overlay hidden">
+      <div class="card compact">
+        <h2 class="title-sm">Paused</h2>
+        <p class="subtitle">Take a breather, pilot.</p>
+        <div class="btn-row">
+          <button id="resumeBtn" class="primary-btn" type="button">Resume</button>
+          <button id="restartPauseBtn" class="secondary-btn" type="button">Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="gameOverScreen" class="overlay hidden">
+      <div class="card compact">
+        <p class="eyebrow">Mission Ended</p>
+        <h2 class="title-sm">Game Over</h2>
+        <div class="summary-grid">
+          <div>
+            <span class="label">Score</span>
+            <strong id="finalScore">0</strong>
+          </div>
+          <div>
+            <span class="label">Best</span>
+            <strong id="finalBest">0</strong>
+          </div>
+          <div>
+            <span class="label">Stars</span>
+            <strong id="finalStars">0</strong>
+          </div>
+          <div>
+            <span class="label">Level</span>
+            <strong id="finalLevel">1</strong>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="playAgainBtn" class="primary-btn" type="button">Play Again</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

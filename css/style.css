@@ -595,3 +595,41 @@ kbd {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Attractive UI & Environmental Animations */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sunPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.95; }
+  50% { transform: translateX(-50%) scale(1.06); opacity: 1; }
+}
+
+.desert-sun {
+  animation: sunPulse 5.5s ease-in-out infinite;
+}
+
+.home-card {
+  animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.desert-title {
+  animation: floatSlow 4.2s ease-in-out infinite;
+}
+
+.overlay:not(.hidden) .card {
+  animation: fadeInUp 0.32s ease-out both;
+}

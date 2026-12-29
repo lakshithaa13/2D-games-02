@@ -401,3 +401,153 @@ export class RotatingFreezeDial {
     return angle;
   }
 }
+
+/**
+ * Sandstone floor tile that collapses 2 seconds after the player steps on it.
+ * States: 'solid' -> 'shaking' (2s countdown) -> 'falling' -> 'respawning'
+ */
+export class CollapsingTile {
+  constructor({
+    x,
+    y,
+    w = 96,
+    h = 24,
+    collapseDelay = 2.0,
+    respawnDelay = 4.0,
+  }) {
+    this.x = x;
+    this.y = y;
+    this.originY = y;
+    this.w = w;
+    this.h = h;
+    this.collapseDelay = collapseDelay;
+    this.respawnDelay = respawnDelay;
+
+    this.state = 'solid'; // 'solid' | 'shaking' | 'falling' | 'respawning'
+    this.timer = 0;
+    this.vy = 0;
+    this.shakeOffset = 0;
+    this.alpha = 1;
+  }
+
+  /** Whether the tile is currently solid and can be stood on. */
+  get isSolid() {
+    return this.state === 'solid' || this.state === 'shaking';
+  }
+
+  /** Returns the platform AABB when solid, or null after collapsing. */
+  getPlatform() {
+    if (!this.isSolid) return null;
+    return { x: this.x, y: this.y, w: this.w, h: this.h };
+  }
+
+  /**
+   * Update tile state, shake countdown, fall physics, and respawn timer.
+   * @param {number} dt Delta time in seconds
+   * @param {{left:number,right:number,top:number,bottom:number}} playerBox Explorer AABB
+   */
+  update(dt, playerBox) {
+    if (this.state === 'solid') {
+      const standingOnTop =
+        playerBox &&
+        playerBox.right > this.x + 2 &&
+        playerBox.left < this.x + this.w - 2 &&
+        playerBox.bottom >= this.y - 2 &&
+        playerBox.bottom <= this.y + 8;
+
+      if (standingOnTop) {
+        this.state = 'shaking';
+        this.timer = this.collapseDelay;
+      }
+      this.shakeOffset = 0;
+      return;
+    }
+
+    if (this.state === 'shaking') {
+      this.timer -= dt;
+      const progress = 1 - Math.max(0, this.timer / this.collapseDelay);
+      const amp = 1.5 + progress * 4.5;
+      this.shakeOffset = Math.sin(this.timer * 48) * amp;
+
+      if (this.timer <= 0) {
+        this.state = 'falling';
+        this.vy = 60;
+        this.shakeOffset = 0;
+      }
+      return;
+    }
+
+    if (this.state === 'falling') {
+      this.vy += 980 * dt;
+      this.y += this.vy * dt;
+      this.alpha = Math.max(0, this.alpha - dt * 1.4);
+
+      if (this.alpha <= 0) {
+        this.state = 'respawning';
+        this.timer = this.respawnDelay;
+      }
+      return;
+    }
+
+    if (this.state === 'respawning') {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        this.state = 'solid';
+        this.y = this.originY;
+        this.vy = 0;
+        this.alpha = 1;
+        this.shakeOffset = 0;
+      }
+    }
+  }
+
+  draw(ctx) {
+    if (this.state === 'respawning' || this.alpha <= 0) return;
+
+    const drawX = this.x + this.shakeOffset;
+    const drawY = this.y;
+    const progress =
+      this.state === 'shaking' ? 1 - Math.max(0, this.timer / this.collapseDelay) : 0;
+
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+
+    // Main sandstone body (warms toward red-brown as it nears collapse)
+    ctx.fillStyle = this.state === 'shaking' ? '#b85c38' : '#c9823f';
+    ctx.strokeStyle = '#5e2c14';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(drawX, drawY, this.w, this.h, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Sunlit top cap
+    ctx.fillStyle = this.state === 'shaking' ? '#f5a97f' : '#f2c179';
+    ctx.beginPath();
+    ctx.roundRect(drawX, drawY, this.w, 6, [5, 5, 2, 2]);
+    ctx.fill();
+
+    // Cracks (always faintly visible, intensify while shaking)
+    ctx.strokeStyle = `rgba(62, 24, 10, ${0.35 + progress * 0.65})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(drawX + this.w * 0.28, drawY + 2);
+    ctx.lineTo(drawX + this.w * 0.36, drawY + this.h * 0.55);
+    ctx.lineTo(drawX + this.w * 0.25, drawY + this.h - 2);
+    ctx.moveTo(drawX + this.w * 0.68, drawY + 2);
+    ctx.lineTo(drawX + this.w * 0.62, drawY + this.h * 0.6);
+    ctx.lineTo(drawX + this.w * 0.74, drawY + this.h - 2);
+    ctx.stroke();
+
+    // Countdown bar along bottom while shaking
+    if (this.state === 'shaking') {
+      const remain = Math.max(0, 1 - progress);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(drawX + 4, drawY + this.h - 5, this.w - 8, 3);
+      ctx.fillStyle = remain < 0.35 ? '#fb7185' : '#fde047';
+      ctx.fillRect(drawX + 4, drawY + this.h - 5, (this.w - 8) * remain, 3);
+    }
+
+    ctx.restore();
+  }
+}

@@ -1,0 +1,293 @@
+/**
+ * Rotating temple gears with safe gaps, interactive mechanisms (pressure plates / rune levers),
+ * and a timing-based TimeFreezeController that lets players freeze gears temporarily.
+ */
+
+export class RotatingGear {
+  /**
+   * @param {object} config
+   * @param {number} config.x Center X
+   * @param {number} config.y Center Y
+   * @param {number} config.radius Outer radius (including teeth)
+   * @param {number} [config.teeth=10] Total tooth slots around the circumference
+   * @param {number[]} [config.safeGapIndices=[]] Tooth slot indices omitted to create safe gaps
+   * @param {number} [config.speed=1.2] Angular speed in radians/second (negative = counter-clockwise)
+   * @param {number} [config.angle=0] Initial angle in radians
+   */
+  constructor({
+    x,
+    y,
+    radius = 64,
+    teeth = 10,
+    safeGapIndices = [0, 1, 5, 6],
+    speed = 1.25,
+    angle = 0,
+  }) {
+    this.x = x;
+    this.y = y;
+    this.radius = radius;
+    this.innerRadius = radius * 0.72;
+    this.teeth = teeth;
+    this.safeGapIndices = new Set(safeGapIndices);
+    this.speed = speed;
+    this.angle = angle;
+    this.frozen = false;
+    this.freezeProgress = 0; // 0 = unfrozen, 1 = just frozen
+  }
+
+  update(dt, freezeActive = false, freezeRatio = 0) {
+    this.frozen = freezeActive;
+    this.freezeProgress = freezeActive ? Math.max(0, Math.min(1, freezeRatio)) : 0;
+
+    if (!this.frozen) {
+      this.angle += this.speed * dt;
+    }
+  }
+
+  /**
+   * Returns true if the given AABB ({ left, right, top, bottom }) collides
+   * with a solid gear tooth or the solid inner hub (ignoring safe gaps).
+   */
+  collidesWithAABB(box) {
+    const cx = Math.max(box.left, Math.min(this.x, box.right));
+    const cy = Math.max(box.top, Math.min(this.y, box.bottom));
+    const dx = cx - this.x;
+    const dy = cy - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    // Inside central hub
+    if (dist < this.innerRadius * 0.88) {
+      return true;
+    }
+
+    // Outside outer teeth
+    if (dist > this.radius) {
+      return false;
+    }
+
+    // Within tooth ring — check if angle falls inside a safe gap
+    let relAngle = Math.atan2(dy, dx) - this.angle;
+    relAngle = ((relAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const slotSize = (Math.PI * 2) / this.teeth;
+    const slotIndex = Math.floor(relAngle / slotSize);
+
+    return !this.safeGapIndices.has(slotIndex);
+  }
+
+  draw(ctx) {
+    const slotSize = (Math.PI * 2) / this.teeth;
+    const toothHalfArc = slotSize * 0.34;
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Frozen aura ring & remaining-time arc
+    if (this.frozen) {
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.35)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 10, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.freezeProgress);
+      ctx.stroke();
+    }
+
+    ctx.rotate(this.angle);
+
+    // Safe gap arc indicators (subtle dashed gold/green arcs)
+    ctx.strokeStyle = this.frozen ? 'rgba(165, 243, 252, 0.45)' : 'rgba(52, 211, 153, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 5]);
+    for (const idx of this.safeGapIndices) {
+      const start = idx * slotSize + 0.04;
+      const end = (idx + 1) * slotSize - 0.04;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius - 4, start, end);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Solid gear teeth
+    const toothFill = this.frozen ? '#67b8d6' : '#c98a3b';
+    const toothStroke = this.frozen ? '#0e4f66' : '#5e3512';
+    ctx.fillStyle = toothFill;
+    ctx.strokeStyle = toothStroke;
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < this.teeth; i++) {
+      if (this.safeGapIndices.has(i)) continue;
+      const mid = (i + 0.5) * slotSize;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.innerRadius * 0.9, mid - toothHalfArc, mid + toothHalfArc);
+      ctx.arc(0, 0, this.radius, mid + toothHalfArc * 0.78, mid - toothHalfArc * 0.78, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Inner ring body
+    const bodyGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, this.innerRadius);
+    if (this.frozen) {
+      bodyGrad.addColorStop(0, '#a5f3fc');
+      bodyGrad.addColorStop(0.65, '#38bdf8');
+      bodyGrad.addColorStop(1, '#0284c7');
+    } else {
+      bodyGrad.addColorStop(0, '#f6c86e');
+      bodyGrad.addColorStop(0.65, '#b8732a');
+      bodyGrad.addColorStop(1, '#7a4518');
+    }
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.innerRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner carved spokes
+    ctx.strokeStyle = this.frozen ? '#0c4a6e' : '#4a260c';
+    ctx.lineWidth = 4;
+    for (let s = 0; s < 4; s++) {
+      const a = (s * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+      ctx.lineTo(Math.cos(a) * (this.innerRadius - 8), Math.sin(a) * (this.innerRadius - 8));
+      ctx.stroke();
+    }
+
+    // Center axle gem
+    ctx.fillStyle = this.frozen ? '#e0f2fe' : '#fde68a';
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+/**
+ * Timing mechanism that freezes rotating gears for `duration` seconds
+ * with a `cooldown` before it can be triggered again.
+ */
+export class TimeFreezeController {
+  constructor({ duration = 3.2, cooldown = 2.0 } = {}) {
+    this.duration = duration;
+    this.cooldown = cooldown;
+    this.freezeTimer = 0;
+    this.cooldownTimer = 0;
+  }
+
+  get isFrozen() {
+    return this.freezeTimer > 0;
+  }
+
+  get canTrigger() {
+    return this.freezeTimer <= 0 && this.cooldownTimer <= 0;
+  }
+
+  /** Normalized remaining freeze time in [0, 1]. */
+  get freezeRatio() {
+    return this.duration > 0 ? Math.max(0, this.freezeTimer / this.duration) : 0;
+  }
+
+  /** Normalized cooldown readiness in [0, 1] (1 = ready). */
+  get readyRatio() {
+    if (this.canTrigger) return 1;
+    if (this.isFrozen) return 0;
+    return this.cooldown > 0 ? Math.max(0, 1 - this.cooldownTimer / this.cooldown) : 1;
+  }
+
+  /**
+   * Attempt to activate the freeze. Returns true if triggered.
+   */
+  trigger() {
+    if (!this.canTrigger) return false;
+    this.freezeTimer = this.duration;
+    return true;
+  }
+
+  update(dt) {
+    if (this.freezeTimer > 0) {
+      this.freezeTimer = Math.max(0, this.freezeTimer - dt);
+      if (this.freezeTimer === 0) {
+        this.cooldownTimer = this.cooldown;
+      }
+    } else if (this.cooldownTimer > 0) {
+      this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
+    }
+  }
+}
+
+/**
+ * Interactive temple mechanism (pressure plate / rune switch) resting on a platform.
+ * Stepping on it triggers the linked TimeFreezeController.
+ */
+export class PressurePlate {
+  constructor({ x, y, width = 54, height = 14 }) {
+    this.x = x; // center X
+    this.y = y; // ground/platform Y
+    this.width = width;
+    this.height = height;
+    this.pressed = false;
+    this.pulse = 0;
+  }
+
+  getAABB() {
+    return {
+      left: this.x - this.width / 2,
+      right: this.x + this.width / 2,
+      top: this.y - this.height,
+      bottom: this.y,
+    };
+  }
+
+  update(dt, playerBox, freezeController) {
+    this.pulse += dt * 4;
+    const plateBox = this.getAABB();
+    const overlapping =
+      playerBox.right > plateBox.left &&
+      playerBox.left < plateBox.right &&
+      playerBox.bottom >= plateBox.top - 2 &&
+      playerBox.bottom <= plateBox.bottom + 8;
+
+    if (overlapping && !this.pressed) {
+      this.pressed = true;
+      freezeController?.trigger();
+      return true;
+    }
+
+    if (!overlapping) {
+      this.pressed = false;
+    }
+    return false;
+  }
+
+  draw(ctx, ready = true) {
+    const h = this.pressed ? 6 : this.height;
+    const left = this.x - this.width / 2;
+    const top = this.y - h;
+
+    ctx.save();
+    // Base stone socket
+    ctx.fillStyle = '#5c3317';
+    ctx.fillRect(left - 4, this.y - 4, this.width + 8, 5);
+
+    // Top glowing rune plate
+    const glow = ready ? 0.55 + Math.sin(this.pulse) * 0.25 : 0.25;
+    ctx.fillStyle = ready ? '#38bdf8' : '#64748b';
+    ctx.shadowColor = ready ? '#38bdf8' : 'transparent';
+    ctx.shadowBlur = ready ? 12 * glow : 0;
+    ctx.beginPath();
+    ctx.roundRect(left, top, this.width, h, [6, 6, 2, 2]);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = ready ? '#e0f2fe' : '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+}

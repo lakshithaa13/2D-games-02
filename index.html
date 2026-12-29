@@ -170,6 +170,39 @@
         </div>
       </div>
     </section>
+
+    <!-- Final Victory Overlay -->
+    <section id="victoryScreen" class="overlay desert-modal hidden">
+      <div class="card compact desert-modal-card">
+        <p class="eyebrow desert-eyebrow">Quest Complete</p>
+        <h2 class="title desert-title" style="font-size: clamp(2rem, 5vw, 2.6rem);">VICTORY!</h2>
+        <p class="subtitle desert-subtitle">
+          You conquered all 5 ancient desert temples and awakened The Last Obelisk.
+        </p>
+        <div class="summary-grid">
+          <div>
+            <span class="label">Total Score</span>
+            <strong id="victoryScore">0</strong>
+          </div>
+          <div>
+            <span class="label">Best</span>
+            <strong id="victoryBest">0</strong>
+          </div>
+          <div>
+            <span class="label">Time Shards</span>
+            <strong id="victoryShards">0/20</strong>
+          </div>
+          <div>
+            <span class="label">Sun Relics</span>
+            <strong id="victoryRelics">0/15</strong>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="victoryPlayAgainBtn" class="primary-btn desert-btn-primary" type="button">Play Again</button>
+          <button id="victoryHomeBtn" class="secondary-btn desert-btn" type="button">Home</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script type="module" src="js/main.js"></script>

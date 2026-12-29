@@ -29,6 +29,11 @@ const elements = {
   finalBest: document.getElementById('finalBest'),
   finalStars: document.getElementById('finalStars'),
   finalLevel: document.getElementById('finalLevel'),
+  victoryScreen: document.getElementById('victoryScreen'),
+  victoryScore: document.getElementById('victoryScore'),
+  victoryBest: document.getElementById('victoryBest'),
+  victoryShards: document.getElementById('victoryShards'),
+  victoryRelics: document.getElementById('victoryRelics'),
 };
 
 const ui = {
@@ -41,6 +46,15 @@ const ui = {
     elements.levelsScreen.classList.add('hidden');
     elements.pauseScreen.classList.add('hidden');
     elements.gameOverScreen.classList.add('hidden');
+    elements.victoryScreen?.classList.add('hidden');
+  },
+  showVictory({ score, best, shards = 0, totalShards = 20, relics = 0, totalRelics = 15 }) {
+    if (elements.victoryScore) elements.victoryScore.textContent = score.toLocaleString();
+    if (elements.victoryBest) elements.victoryBest.textContent = best.toLocaleString();
+    if (elements.victoryShards) elements.victoryShards.textContent = `${shards}/${totalShards}`;
+    if (elements.victoryRelics) elements.victoryRelics.textContent = `${relics}/${totalRelics}`;
+    elements.victoryScreen?.classList.remove('hidden');
+    game.sound.playWin();
   },
   showPause() {
     elements.pauseScreen.classList.remove('hidden');
@@ -106,6 +120,12 @@ document.querySelectorAll('.level-btn').forEach((btn) => {
 document.getElementById('resumeBtn').addEventListener('click', () => game.togglePause());
 document.getElementById('restartPauseBtn').addEventListener('click', () => game.startNewGame());
 document.getElementById('playAgainBtn').addEventListener('click', () => game.startNewGame());
+document.getElementById('victoryPlayAgainBtn')?.addEventListener('click', () => game.startNewGame());
+document.getElementById('victoryHomeBtn')?.addEventListener('click', () => {
+  ui.hideOverlays();
+  elements.startScreen.classList.remove('hidden');
+  elements.hud.classList.add('hidden');
+});
 elements.pauseBtn.addEventListener('click', () => game.togglePause());
 elements.restartHudBtn?.addEventListener('click', () => game.startNewGame());
 elements.muteBtn.addEventListener('click', () => game.toggleMute());
